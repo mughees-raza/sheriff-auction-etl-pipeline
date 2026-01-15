@@ -1,4 +1,4 @@
-import { convertRawSaleToJson } from "./ai";
+import { extractRawSalesUsingAi } from "./ai-extractor";
 import { loadSalesWithCache, setSalesInCache } from "./cache";
 import _ from "lodash";
 import type { Sale } from "./schemas";
@@ -24,7 +24,7 @@ export async function transformSales(
       caches.map(({ value }, index) => {
         if (value) return value;
 
-        return limit(() => convertRawSaleToJson(sales[index]!));
+        return limit(() => extractRawSalesUsingAi(sales[index]!));
       }),
     );
     const itemsToCache = caches.reduce<{ key: string; transformed: Sale }[]>(

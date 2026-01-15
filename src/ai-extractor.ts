@@ -1,21 +1,15 @@
 import { encode } from "@toon-format/toon";
-import OpenAI from "openai";
 import { zodResponseFormat } from "openai/helpers/zod";
 import { getConfig } from "./get-config";
 import { saleSchema, type Sale } from "./schemas";
+import { getOpenAiClient } from "./open-ai-client";
 
-const config = getConfig();
-
-const openAiClient = new OpenAI({
-  baseURL: config.aiBaseUrl,
-  apiKey: config.aiApiKey,
-});
-
-export async function convertRawSaleToJson(
+export async function extractRawSalesUsingAi(
   sales: string[],
 ): Promise<Sale | undefined> {
-  console.log("AI");
   try {
+    const config = getConfig();
+    const openAiClient = getOpenAiClient();
     const completion = await openAiClient.chat.completions.create({
       model: config.aiModel,
       messages: [{ role: "user", content: encode(sales) }],

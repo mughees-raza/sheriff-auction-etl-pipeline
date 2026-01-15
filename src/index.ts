@@ -1,7 +1,7 @@
 import { createBrowser, createPage } from "./setup";
 import { extractAllSales } from "./extraction";
 import { transformSales } from "./transformation";
-import { redisClient } from "./cache";
+import { closeRedisClient } from "./redis";
 
 async function run() {
   const browser = await createBrowser();
@@ -21,5 +21,5 @@ await run()
     process.exit(1);
   })
   .finally(() => {
-    redisClient.quit();
+    closeRedisClient();
   });

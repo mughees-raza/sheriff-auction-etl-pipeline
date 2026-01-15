@@ -1,12 +1,6 @@
-import { createClient } from "redis";
 import crypto from "crypto";
 import type { Sale } from "./schemas";
-
-export const redisClient = createClient();
-
-redisClient.on("error", (error) => console.log("Redis Client Error:", error));
-
-await redisClient.connect();
+import { getRedisClient } from "./redis";
 
 function makeKeyFromPayload(payload: string[]) {
   const normalized = [...payload].sort();
@@ -23,6 +17,7 @@ export async function loadSalesWithCache(sales: string[][]): Promise<
   }[]
 > {
   const keys = sales.map(makeKeyFromPayload);
+  const redisClient = await getRedisClient();
   const values = await redisClient.mGet(keys);
 
   return values.map((value, index) => {
@@ -44,6 +39,7 @@ export async function setSalesInCache(
 ) {
   if (!sales.length) return;
 
+  const redisClient = await getRedisClient();
   const pipeline = redisClient.multi();
 
   sales.forEach(({ key, transformed }) => {
