@@ -1,16 +1,17 @@
 import assert from "assert";
 
-interface EnvConfig {
+interface Config {
   proxyUrl?: string;
   headless: boolean;
   aiApiKey: string;
   aiBaseUrl: string;
   baseUrl: string;
+  aiModel: string;
 }
 
-let envConfig: EnvConfig | undefined;
+let envConfig: Config | undefined;
 
-function createEnvConfig(): EnvConfig {
+function createConfig(): Config {
   const baseUrl = process.env.BASE_URL;
   assert(baseUrl, "BASE_URL environment variable is required");
 
@@ -21,6 +22,7 @@ function createEnvConfig(): EnvConfig {
   assert(aiBaseUrl, "AI_BASE_URL environment variable is required");
 
   return {
+    aiModel: process.env.AI_MODEL || "sonar",
     proxyUrl: process.env.PROXY_URL || undefined,
     headless: process.env.HEADLESS !== "false",
     aiApiKey,
@@ -29,6 +31,6 @@ function createEnvConfig(): EnvConfig {
   };
 }
 
-export function getEnvConfig(): EnvConfig {
-  return (envConfig ??= createEnvConfig());
+export function getConfig(): Config {
+  return (envConfig ??= createConfig());
 }

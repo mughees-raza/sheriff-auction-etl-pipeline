@@ -4,14 +4,14 @@ import OpenAI from "openai";
 import pMapSeries from "p-map-series";
 import z from "zod";
 import { zodResponseFormat } from "openai/helpers/zod";
-import { getEnvConfig } from "./get-env-config";
+import { getConfig } from "./get-config";
 import { saleSchema, type Sale } from "./schemas";
 
-const envConfig = getEnvConfig();
+const config = getConfig();
 
 const openAiClient = new OpenAI({
-  baseURL: envConfig.aiBaseUrl,
-  apiKey: envConfig.aiApiKey,
+  baseURL: config.aiBaseUrl,
+  apiKey: config.aiApiKey,
 });
 
 const salesResponseSchema = z.object({
@@ -24,7 +24,7 @@ export async function transformSales(sales: string[][]): Promise<Sale[]> {
   return pMapSeries(chunks, async (chunk) =>
     openAiClient.chat.completions
       .create({
-        model: "sonar",
+        model: config.aiModel,
         messages: [
           {
             role: "user",

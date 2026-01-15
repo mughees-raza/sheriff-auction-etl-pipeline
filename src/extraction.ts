@@ -1,11 +1,11 @@
 import { type Page, type Locator } from "patchright";
 import pMapSeries from "p-map-series";
 
-import { getEnvConfig } from "./get-env-config";
+import { getConfig } from "./get-config";
 import { Selector } from "./selector";
 
 async function getCounties(page: Page): Promise<Locator[]> {
-  const { baseUrl } = getEnvConfig();
+  const { baseUrl } = getConfig();
 
   await page.goto(baseUrl);
 
@@ -16,7 +16,7 @@ async function getCounties(page: Page): Promise<Locator[]> {
 }
 
 async function extractCountySales(page: Page, county: Locator) {
-  const { baseUrl } = getEnvConfig();
+  const { baseUrl } = getConfig();
 
   await page.goto(baseUrl);
 

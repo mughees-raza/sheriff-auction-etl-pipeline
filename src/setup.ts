@@ -1,9 +1,9 @@
 import { chromium, type Browser } from "patchright";
-import { getEnvConfig } from "./get-env-config";
+import { getConfig } from "./get-config";
 import UserAgent from "user-agents";
 
 export async function createBrowser() {
-  const envConfig = getEnvConfig();
+  const envConfig = getConfig();
 
   return chromium.launch({
     proxy: envConfig.proxyUrl ? { server: envConfig.proxyUrl } : undefined,
