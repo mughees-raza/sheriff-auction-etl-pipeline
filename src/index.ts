@@ -6,8 +6,16 @@ import { transformSales } from "./ai";
 async function run() {
   const browser = await createBrowser();
   const page = await createPage(browser);
-  const stateSales = await extractAllSales(page, { limit: 1 });
-  console.log("Extracted state sales:", stateSales);
+  const rawCountiesSales = await extractAllSales(page, { limit: 1 });
+  const transformedSales = await pMapSeries(
+    rawCountiesSales,
+    async ({ name, sales }) => ({
+      name,
+      sales: await transformSales(sales),
+    }),
+  );
+
+  console.log(JSON.stringify(transformedSales, null, 2));
   await browser.close();
 }
 

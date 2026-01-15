@@ -24,7 +24,7 @@ export async function transformSales(sales: string[][]): Promise<Sale[]> {
   return pMapSeries(chunks, async (chunk) =>
     openAiClient.chat.completions
       .create({
-        model: "sonar-pro",
+        model: "sonar",
         messages: [
           {
             role: "user",
@@ -35,7 +35,6 @@ export async function transformSales(sales: string[][]): Promise<Sale[]> {
       })
       .then((completion) => {
         const content = completion.choices[0]?.message.content;
-
         if (!content) return [];
 
         try {
@@ -43,8 +42,8 @@ export async function transformSales(sales: string[][]): Promise<Sale[]> {
           const validData = salesResponseSchema.parse(parsed);
 
           return validData.sales;
-        } catch (e) {
-          console.error("Parse error", e);
+        } catch (error) {
+          console.error("Parse error:", error);
 
           return [];
         }
