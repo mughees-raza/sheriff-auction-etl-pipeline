@@ -2,9 +2,11 @@ import { createClient } from "redis";
 import crypto from "crypto";
 import type { Sale } from "./schemas";
 
-const redisClient = await createClient()
-  .on("error", (error) => console.error("Redis Client Error:", error))
-  .connect();
+export const redisClient = createClient();
+
+redisClient.on("error", (error) => console.log("Redis Client Error:", error));
+
+await redisClient.connect();
 
 function makeKeyFromPayload(payload: string[]) {
   const normalized = [...payload].sort();
