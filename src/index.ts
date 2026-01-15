@@ -1,24 +1,13 @@
 import pMapSeries from "p-map-series";
 import { createBrowser, createPage } from "./setup";
-import { extractStateSaleDetails, getStateLocators } from "./extraction";
-import { transformSaleDetails } from "./ai";
+import { extractAllSales } from "./extraction";
+import { transformSales } from "./ai";
 
 async function run() {
   const browser = await createBrowser();
   const page = await createPage(browser);
-  const stateLocators = await getStateLocators(page);
-  const rawSaleDetails = await pMapSeries(
-    [stateLocators[0]!],
-    async (stateLink) => extractStateSaleDetails(page, stateLink),
-  );
-  const saleDetails = await pMapSeries(
-    rawSaleDetails,
-    async ({ saleDetails, stateName }) => ({
-      saleDetails: await transformSaleDetails(saleDetails),
-      stateName,
-    }),
-  );
-
+  const stateSales = await extractAllSales(page, { limit: 1 });
+  console.log("Extracted state sales:", stateSales);
   await browser.close();
 }
 

@@ -1,57 +1,53 @@
-import Instructor from "@instructor-ai/instructor";
 import { encode } from "@toon-format/toon";
 import _ from "lodash";
 import OpenAI from "openai";
 import pMapSeries from "p-map-series";
 import z from "zod";
-
+import { zodResponseFormat } from "openai/helpers/zod";
 import { getEnvConfig } from "./get-env-config";
-
-const saleDetailSchema = z.object({
-  sheriff: z.string(),
-  courtCase: z.string(),
-  salesDate: z.iso.date(),
-  plaintiff: z.string(),
-  defendant: z.string(),
-  address: z.string(),
-  parcel: z.string(),
-  startingBid: z.number().optional(),
-  attorney: z.string().optional(),
-  appraised: z.number().optional(),
-});
-
-export type SaleDetail = z.infer<typeof saleDetailSchema>;
+import { saleSchema, type Sale } from "./schemas";
 
 const envConfig = getEnvConfig();
 
 const openAiClient = new OpenAI({
-  baseURL: envConfig.perplexityApiBaseUrl,
-  apiKey: envConfig.perplexityApiKey,
+  baseURL: envConfig.aiBaseUrl,
+  apiKey: envConfig.aiApiKey,
 });
 
-const instructorClient = Instructor({
-  client: openAiClient,
-  mode: "TOOLS",
+const salesResponseSchema = z.object({
+  sales: z.array(saleSchema),
 });
 
-export async function transformSaleDetails(
-  saleDetails: string[][],
-): Promise<SaleDetail[][]> {
-  const chunks = _.chunk(saleDetails, 5);
+export async function transformSales(sales: string[][]): Promise<Sale[]> {
+  const chunks = _.chunk(sales, 5);
 
-  return pMapSeries(chunks, async (chunk) => {
-    return instructorClient.chat.completions.create({
-      model: "sonar-pro",
-      messages: [
-        {
-          role: "user",
-          content: encode(chunk),
-        },
-      ],
-      response_model: {
-        schema: saleDetailSchema.array(),
-        name: "SaleDetailArray",
-      },
-    });
-  });
+  return pMapSeries(chunks, async (chunk) =>
+    openAiClient.chat.completions
+      .create({
+        model: "sonar-pro",
+        messages: [
+          {
+            role: "user",
+            content: encode(chunk),
+          },
+        ],
+        response_format: zodResponseFormat(salesResponseSchema, "sales"),
+      })
+      .then((completion) => {
+        const content = completion.choices[0]?.message.content;
+
+        if (!content) return [];
+
+        try {
+          const parsed = JSON.parse(content);
+          const validData = salesResponseSchema.parse(parsed);
+
+          return validData.sales;
+        } catch (e) {
+          console.error("Parse error", e);
+
+          return [];
+        }
+      }),
+  ).then((results) => results.flat());
 }

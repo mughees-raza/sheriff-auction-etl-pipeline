@@ -1,57 +1,61 @@
 import { type Page, type Locator } from "patchright";
-import { getEnvConfig } from "./get-env-config";
-import { Selector } from "./selector";
 import pMapSeries from "p-map-series";
 
-export async function getStateLocators(page: Page) {
-  const envConfig = getEnvConfig();
+import { getEnvConfig } from "./get-env-config";
+import { Selector } from "./selector";
 
-  await page.goto(envConfig.baseUrl);
+async function getCounties(page: Page): Promise<Locator[]> {
+  const { baseUrl } = getEnvConfig();
 
-  const stateLinkLocators = page.locator(Selector.StatesList);
+  await page.goto(baseUrl);
 
-  await stateLinkLocators.first().waitFor({ state: "visible" });
+  const counties = page.locator(Selector.CountyList);
+  await counties.first().waitFor({ state: "visible" });
 
-  return stateLinkLocators.all();
+  return counties.all();
 }
 
-export async function extractStateSaleDetails(page: Page, stateLink: Locator) {
-  const envConfig = getEnvConfig();
+async function extractCountySales(page: Page, county: Locator) {
+  const { baseUrl } = getEnvConfig();
 
-  await page.goto(envConfig.baseUrl);
+  await page.goto(baseUrl);
 
-  const stateName = await stateLink.innerText();
+  const name = await county.innerText();
+  await county.click();
 
-  await stateLink.click();
+  const saleLinks = page.locator(Selector.DetailLinks);
+  await saleLinks.first().waitFor({ state: "visible" });
 
-  const searchFormLinkLocators = page.locator(Selector.SearchFormLinks);
-
-  await searchFormLinkLocators.first().waitFor({ state: "visible" });
-
-  const searchFormLinks = await searchFormLinkLocators.all();
-
-  const saleDetails = await pMapSeries(
-    searchFormLinks,
-    async (searchFormLink) => extractSaleDetails(page, searchFormLink),
+  const sales = await pMapSeries(await saleLinks.all(), async (link) =>
+    extractSaleDetails(page, link),
   );
 
-  return {
-    stateName,
-    saleDetails,
-  };
+  return { name, sales };
 }
 
-async function extractSaleDetails(page: Page, searchFormLink: Locator) {
-  await searchFormLink.click();
+async function extractSaleDetails(
+  page: Page,
+  link: Locator,
+): Promise<string[]> {
+  await link.click();
 
-  const saleDetailItemLocators = page.locator(Selector.SaleDetailItem);
+  const details = page.locator(Selector.DetailItems);
+  await details.first().waitFor({ state: "visible" });
 
-  await saleDetailItemLocators.first().waitFor({ state: "visible" });
+  const texts = await details.allInnerTexts();
 
-  const saleDetailItems = await saleDetailItemLocators.allInnerTexts();
-  const backButton = page.getByText("Back");
+  await page.getByText("Back").click();
 
-  await backButton.click();
+  return texts;
+}
 
-  return saleDetailItems;
+export async function extractAllSales(
+  page: Page,
+  { limit = Infinity }: { limit?: number } = {},
+) {
+  const counties = await getCounties(page);
+
+  return pMapSeries(counties.slice(0, limit), async (county) =>
+    extractCountySales(page, county),
+  );
 }

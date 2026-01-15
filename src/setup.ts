@@ -6,7 +6,7 @@ export async function createBrowser() {
   const envConfig = getEnvConfig();
 
   return chromium.launch({
-    proxy: { server: envConfig.proxyUrl },
+    proxy: envConfig.proxyUrl ? { server: envConfig.proxyUrl } : undefined,
     headless: envConfig.headless,
   });
 }
