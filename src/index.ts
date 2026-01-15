@@ -15,7 +15,6 @@ async function run() {
     }),
   );
 
-  console.log(JSON.stringify(transformedSales, null, 2));
   await browser.close();
 }
 
