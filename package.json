@@ -16,8 +16,10 @@
     "@toon-format/toon": "^2.1.0",
     "lodash": "^4.17.21",
     "openai": "^6.16.0",
+    "p-limit": "^7.2.0",
     "p-map-series": "^3.0.0",
     "patchright": "^1.57.0",
+    "redis": "^5.10.0",
     "user-agents": "^1.1.669",
     "zod": "^4.3.5"
   }

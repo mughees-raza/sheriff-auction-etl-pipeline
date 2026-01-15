@@ -1,33 +1,30 @@
 import assert from "assert";
 
-interface Config {
-  proxyUrl?: string;
-  headless: boolean;
-  aiApiKey: string;
-  aiBaseUrl: string;
-  baseUrl: string;
-  aiModel: string;
+export interface Config {
+  readonly proxyUrl?: string;
+  readonly headless: boolean;
+  readonly aiApiKey: string;
+  readonly aiBaseUrl: string;
+  readonly baseUrl: string;
+  readonly aiModel: string;
 }
 
 let envConfig: Config | undefined;
 
 function createConfig(): Config {
-  const baseUrl = process.env.BASE_URL;
-  assert(baseUrl, "BASE_URL environment variable is required");
-
-  const aiApiKey = process.env.AI_API_KEY;
-  assert(aiApiKey, "AI_API_KEY environment variable is required");
-
-  const aiBaseUrl = process.env.AI_BASE_URL;
-  assert(aiBaseUrl, "AI_BASE_URL environment variable is required");
+  const getEnv = (key: string) => {
+    const val = process.env[key];
+    assert(val, `${key} environment variable is required`);
+    return val;
+  };
 
   return {
     aiModel: process.env.AI_MODEL || "sonar",
-    proxyUrl: process.env.PROXY_URL || undefined,
+    proxyUrl: process.env.PROXY_URL,
     headless: process.env.HEADLESS !== "false",
-    aiApiKey,
-    aiBaseUrl,
-    baseUrl,
+    aiApiKey: getEnv("AI_API_KEY"),
+    aiBaseUrl: getEnv("AI_BASE_URL"),
+    baseUrl: getEnv("BASE_URL"),
   };
 }
 
