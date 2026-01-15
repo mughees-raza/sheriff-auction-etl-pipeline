@@ -5,14 +5,20 @@
   "private": true,
   "devDependencies": {
     "@types/bun": "latest",
+    "@types/lodash": "^4.17.23",
     "@types/user-agents": "^1.0.4"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
+    "@instructor-ai/instructor": "^1.7.0",
+    "@toon-format/toon": "^2.1.0",
+    "lodash": "^4.17.21",
+    "openai": "^6.16.0",
     "p-map-series": "^3.0.0",
     "patchright": "^1.57.0",
-    "user-agents": "^1.1.669"
+    "user-agents": "^1.1.669",
+    "zod": "^4.3.5"
   }
 }
