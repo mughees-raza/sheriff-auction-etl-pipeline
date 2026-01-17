@@ -16,6 +16,8 @@ export async function loadSalesWithCache(sales: string[][]): Promise<
     key: string;
   }[]
 > {
+  if (!sales.length) return [];
+
   const keys = sales.map(makeKeyFromPayload);
   const redisClient = await getRedisClient();
   const values = await redisClient.mGet(keys);

@@ -16,15 +16,16 @@ export async function transformSales(
     sales: Sale[];
   }[]
 > {
-  const limit = pLimit(5);
+  const limit = pLimit(1);
 
   return pMapSeries(data, async ({ name, sales }) => {
-    const caches = await loadSalesWithCache(sales);
+    const filteredSales = sales.filter((x) => !!x.length);
+    const caches = await loadSalesWithCache(filteredSales);
     const results = await Promise.all(
       caches.map(({ value }, index) => {
         if (value) return value;
 
-        return limit(() => extractRawSalesUsingAi(sales[index]!));
+        return limit(() => extractRawSalesUsingAi(filteredSales[index]!));
       }),
     );
     const itemsToCache = caches.reduce<{ key: string; transformed: Sale }[]>(

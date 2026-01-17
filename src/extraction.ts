@@ -16,21 +16,13 @@ async function getCounties(page: Page): Promise<Locator[]> {
 }
 
 async function extractCountySales(page: Page, county: Locator) {
-  const { baseUrl } = getConfig();
+  await page.waitForLoadState("networkidle");
 
-  await page.goto(baseUrl);
+  const saleLinks = page.locator("a", { hasText: "View Details" });
 
-  const name = await county.innerText();
-  await county.click();
-
-  const saleLinks = page.locator(Selector.DetailLinks);
-  await saleLinks.first().waitFor({ state: "visible" });
-
-  const sales = await pMapSeries(await saleLinks.all(), async (link) =>
+  return pMapSeries(await saleLinks.all(), async (link) =>
     extractSaleDetails(page, link),
   );
-
-  return { name, sales };
 }
 
 async function extractSaleDetails(
@@ -44,7 +36,7 @@ async function extractSaleDetails(
 
   const texts = await details.allInnerTexts();
 
-  await page.getByText("Back").click();
+  await page.getByRole("button", { name: "Back" }).click();
 
   return texts;
 }
@@ -55,7 +47,26 @@ export async function extractAllSales(
 ) {
   const counties = await getCounties(page);
 
-  return pMapSeries(counties.slice(0, limit), async (county) =>
-    extractCountySales(page, county),
-  );
+  return pMapSeries(counties.slice(0, limit), async (county) => {
+    const name = await county.innerText();
+    const [newPage] = await Promise.all([
+      page.context().waitForEvent("page"),
+      county.click({
+        modifiers: ["ControlOrMeta"],
+      }),
+    ]);
+
+    try {
+      await newPage.bringToFront();
+
+      const sales = await extractCountySales(newPage, county);
+
+      return {
+        name,
+        sales,
+      };
+    } finally {
+      await newPage.close();
+    }
+  });
 }
