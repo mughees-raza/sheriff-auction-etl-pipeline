@@ -7,6 +7,11 @@ export interface Config {
   readonly aiBaseUrl: string;
   readonly baseUrl: string;
   readonly aiModel: string;
+  readonly postgresUser: string;
+  readonly postgresPassword: string;
+  readonly postgresDb: string;
+  readonly postgresHost: string;
+  readonly postgresPort: number;
 }
 
 let envConfig: Config | undefined;
@@ -25,6 +30,11 @@ function createConfig(): Config {
     aiApiKey: getEnv("AI_API_KEY"),
     aiBaseUrl: getEnv("AI_BASE_URL"),
     baseUrl: getEnv("BASE_URL"),
+    postgresUser: getEnv("POSTGRES_USER"),
+    postgresPassword: getEnv("POSTGRES_PASSWORD"),
+    postgresDb: getEnv("POSTGRES_DB"),
+    postgresHost: process.env.POSTGRES_HOST || "localhost",
+    postgresPort: parseInt(process.env.POSTGRES_PORT || "5432"),
   };
 }
 
